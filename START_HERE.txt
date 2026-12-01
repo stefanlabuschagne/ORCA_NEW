@@ -1,0 +1,39 @@
+ORCA + EMOTIVE CHROME PLUGIN - INTEGRATION TEST EDITION 1.1
+29 November 2026 | Windows x64 | local test only
+
+1. Extract the entire archive to a stable folder you control. Do not run from inside the ZIP.
+2. Open Chrome and navigate to chrome://extensions. Turn Developer mode on.
+3. Click Load unpacked, and select Emotive-Chrome-Plugin-Code inside this extracted folder.
+   If you already have Orca Information loaded, use this corrected folder instead of the old copy.
+4. Copy the 32-letter ID displayed for the newly loaded extension.
+5. Review the source and scripts. Open the ORCA subfolder and run install_host.bat as your normal Windows user.
+   Paste the ID at the prompt. The installer creates com.orca.host.json using the actual path and ID,
+   and sets the current-user Chrome registry entry. It does not require administrator privileges.
+6. Reload the extension on chrome://extensions. Open Orca Information and click Test connection.
+   Expected result: Connected - ORCA.exe found. The connection test does not execute ORCA.exe.
+7. If you trust the original ORCA.exe and intend to run it, click Run EXE. Keep the popup open.
+   The bridge launches the supplied original executable without arguments and captures stdout/stderr.
+   It does not send email, use external services itself or add browser permissions beyond nativeMessaging.
+   Any existing behavior of ORCA.exe is unchanged and has not been audited.
+
+TROUBLESHOOTING
+Host not found: run check_host.bat. Verify the registry value and that the generated JSON exists.
+Forbidden: the extension ID must match allowed_origins in com.orca.host.json exactly. Rerun installer.
+Host exited / failed to start: check that Windows x64 can run the supplied unsigned bridge and that the files are present.
+Do not disable security software or bypass Windows security warnings. Consult your IT administrator if blocked.
+Blank output: ORCA.exe must emit results to stdout/stderr; if it writes files or uses interactive prompts,
+its output contract needs further integration. No results are fabricated. Timeout is 120 seconds.
+If moving the extracted folder or changing extension ID, rerun install_host.bat.
+To unregister this host, run: reg delete "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.orca.host" /ve /f
+This only removes the default registry value; it does not delete your EXE or extension.
+
+DESIGN & VERIFICATION
+Original ORCA.exe preserved byte-for-byte. Original manifest version 1.0 updated to 1.1.
+The original faulty Python/batch launcher was replaced by a Go native host, avoiding Python installation.
+Source: source/main.go. Build: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o orca_native_host.exe main.go
+The host accepts only ping and run_orca; no caller-supplied commands or arguments.
+Chrome access is limited by the host manifest to the selected extension ID.
+Output capped at 100000 bytes per stream; native framing validated on Linux using a harmless mock executable.
+JS syntax checked; Windows x64 bridge cross-compiled successfully. Windows registry, Chrome integration,
+actual ORCA executable behavior and production security remain unverified. Not a production release.
+Official reference: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging

@@ -1,0 +1,9 @@
+{
+    "path":  "C:\\ORCA_NEW\\orca_native_host.exe",
+    "description":  "ORCA Native Messaging Bridge",
+    "name":  "com.orca.host",
+    "allowed_origins":  [
+                            "chrome-extension://ecjfhipffnngdeefpjahkefkkmpgaldl/"
+                        ],
+    "type":  "stdio"
+}
